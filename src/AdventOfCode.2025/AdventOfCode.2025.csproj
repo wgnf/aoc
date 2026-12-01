@@ -2,7 +2,7 @@
   <PropertyGroup>
     <RootNamespace>AdventOfCode._2025</RootNamespace>
   </PropertyGroup>
-  
+
   <ItemGroup>
     <ProjectReference Include="..\AdventOfCode.Common\AdventOfCode.Common.csproj"/>
   </ItemGroup>
@@ -14,6 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="JetBrains.Annotations" />
+    <PackageReference Include="JetBrains.Annotations"/>
   </ItemGroup>
 </Project>
