@@ -111,6 +111,36 @@ public sealed class Matrix<TElement>
         return _matrix[position.Row][position.Column]!;
     }
 
+    public bool TryGetElementAt(Position position, [NotNullWhen(true)] out TElement? element)
+    {
+        if (!IsPositionValid(position))
+        {
+            element = default;
+            return false;
+        }
+
+        element = GetElementAt(position);
+        return element is not null;
+    }
+
+    public bool TryGetElementAt<TOfType>(Position position, [NotNullWhen(true)] out TOfType? element)
+        where TOfType : TElement
+    {
+        element = default;
+        if (!TryGetElementAt(position, out var potentialElement))
+        {
+            return false;
+        }
+
+        if (potentialElement is not TOfType elementOfType)
+        {
+            return false;
+        }
+
+        element = elementOfType;
+        return true;
+    }
+
     public IEnumerable<MatrixElement<TElement>> GetNeighboringElements(Position position)
     {
         var neighbors = new List<MatrixElement<TElement>>();
@@ -151,7 +181,8 @@ public sealed class Matrix<TElement>
         return AsEnumerable<TElement>();
     }
 
-    public IEnumerable<MatrixElement<TOfType>> AsEnumerable<TOfType>()
+    public IEnumerable<MatrixElement<TOfType>> AsEnumerable<TOfType>() 
+        where TOfType : TElement
     {
         for (var row = 0; row < Rows; row++)
         {
@@ -181,7 +212,8 @@ public sealed class Matrix<TElement>
     public IEnumerable<MatrixElement<TOfType>> CollectInDirection<TOfType>(
         Position startingPosition,
         Direction direction,
-        Func<int, MatrixElement<TOfType>, bool>? predicate = null)
+        Func<int, MatrixElement<TOfType>, bool>? predicate = null) 
+        where TOfType : TElement
     {
         predicate ??= (_, _) => true;
 

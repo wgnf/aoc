@@ -1,89 +1,88 @@
 ﻿using AdventOfCode.Common;
 using AdventOfCode.Common.Primitives;
-using AdventOfCode.Common.Utils;
 using JetBrains.Annotations;
 
 namespace AdventOfCode._2026._2026.Day3;
 
 [UsedImplicitly]
-[Puzzle(Day = 3, Title = "Foggy Forest", ExpectedSampleResultPart1 = "1", ExpectedSampleResultPart2 = "5")]
+[Puzzle(
+    Day = 3,
+    Title = "Foggy Forest",
+    ExpectedSampleResultPart1 = "1",
+    ExpectedSampleResultPart2 = "5")]
 internal sealed class Day3 : IPuzzleSolver
 {
     private Matrix<IMapElement> _map = Matrix<IMapElement>.Empty;
-    
+
     public void Init(IEnumerable<string> inputLines)
     {
-        _map = Matrix<IMapElement>.FromInputLines(inputLines, c =>
-        {
-            return c switch
+        _map = Matrix<IMapElement>.FromInputLines(
+            inputLines,
+            c =>
             {
-                '.' => new Ground(),
-                '#' => new Tree(),
-                _ => throw new InvalidOperationException($"Unknown map element '{c}'"),
-            };
-        });
+                return c switch
+                {
+                    '.' => new Ground(),
+                    '#' => new Tree(),
+                    _ => throw new InvalidOperationException($"Unknown map element '{c}'"),
+                };
+            });
     }
 
     public string SolvePart1()
     {
-        var numberOfSquaresGridAligned = NumberOfSquaresGridAligned();
-        return numberOfSquaresGridAligned.ToString();
+        var (_, axisAlignedSquares) = GetNumberOfSquares();
+        return axisAlignedSquares.ToString();
     }
 
     public string SolvePart2()
     {
-        var numberOfSquaresGridAligned = NumberOfSquaresGridAligned();
-        var numberOfSquaresDiagonal = NumberOfSquaresDiagonal();
-
-        var totalSquares = numberOfSquaresGridAligned + numberOfSquaresDiagonal;
-        return totalSquares.ToString();
+        var (allSquares, _) = GetNumberOfSquares();
+        return allSquares.ToString();
     }
 
-    private int NumberOfSquaresGridAligned()
+    private (int AllSquares, int AxisAlignedSquares) GetNumberOfSquares()
     {
-        var allTreeElements = _map.AsEnumerable<Tree>();
-        var squares = 0;
+        var allSquares = 0;
+        var axisAlignedSquares = 0;
+        var allTreeElements = _map.AsEnumerable<Tree>().ToList();
 
-        foreach (var sourceTreeElement in allTreeElements)
+        foreach (var firstTree in allTreeElements)
         {
-            var eastTreeElements = _map.CollectInDirection<Tree>(sourceTreeElement.Position.AdjustBasedOnDirection(Direction.East), Direction.East);
-            foreach (var eastTreeElement in eastTreeElements)
+            foreach (var secondTree in allTreeElements)
             {
-                var southTreeElements = _map.CollectInDirection<Tree>(eastTreeElement.Position.AdjustBasedOnDirection(Direction.South), Direction.South);
-                foreach (var southTreeElement in southTreeElements)
+                if (firstTree == secondTree)
                 {
-                    var westTreeElements = _map.CollectInDirection<Tree>(southTreeElement.Position.AdjustBasedOnDirection(Direction.West), Direction.West);
-                    foreach (var westTreeElement in westTreeElements)
-                    {
-                        // we only collect until we're at the start again. if we're there again, we MIGHT have a square!
-                        var northTreeElements = _map.CollectInDirection<Tree>(
-                            westTreeElement.Position.AdjustBasedOnDirection(Direction.North), 
-                            Direction.North,
-                            (_, element) => element != sourceTreeElement);
-                        
-                        if (!northTreeElements.Contains(sourceTreeElement))
-                        {
-                            continue;
-                        }
+                    continue;
+                }
 
-                        // only square if all sides have same length
-                        var distanceSourceToEast = sourceTreeElement.Position.DistanceTo(eastTreeElement.Position);
-                        var distanceEastToSouth = eastTreeElement.Position.DistanceTo(southTreeElement.Position);
+                var position1 = firstTree.Position;
+                var position2 = secondTree.Position;
+                
+                var edge = position2 - position1;
+                var normal = edge.Rotate90CounterClockwise();
+                
+                var potentialPosition3 = position2 + normal;
+                var potentialPosition4 = position1 + normal;
 
-                        if (distanceSourceToEast.ApproxEquals(distanceEastToSouth, 0.001))
-                        {
-                            squares++;
-                        }
-                    }
+                var hasPosition3 = _map.TryGetElementAt<Tree>(potentialPosition3, out _);
+                var hasPosition4 = _map.TryGetElementAt<Tree>(potentialPosition4, out _);
+
+                if (!hasPosition3 || !hasPosition4)
+                {
+                    continue;
+                }
+
+                allSquares++;
+                
+                if (edge.IsAxisAligned)
+                {
+                    axisAlignedSquares++;
                 }
             }
         }
-        
-        return squares;
-    }
 
-    private int NumberOfSquaresDiagonal()
-    {
-        return 67;
+        // each square has 4 edges (first -> second), so each valid square is counted 4 times
+        return (allSquares / 4, axisAlignedSquares / 4);
     }
 }
