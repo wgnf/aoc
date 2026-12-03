@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace AdventOfCode.Common;
 
-internal sealed class PuzzleSolverProvider : IPuzzleSolverProvider
+public sealed class PuzzleSolverProvider : IPuzzleSolverProvider
 {
     private readonly ILogger<PuzzleSolverProvider> _logger;
     private readonly Lazy<IEnumerable<AdventOfCodeYear>> _yearsProvider;
