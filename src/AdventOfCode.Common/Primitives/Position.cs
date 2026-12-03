@@ -17,4 +17,12 @@ public readonly record struct Position(int Row, int Column)
             _ => throw new ArgumentOutOfRangeException(nameof(direction), direction, null),
         };
     }
+
+    public double DistanceTo(Position other)
+    {
+        var deltaColumn = other.Column - Column;
+        var deltaRow = other.Row - Row;
+        var distance = Math.Sqrt(Math.Pow(deltaColumn, 2) + Math.Pow(deltaRow, 2));
+        return distance;
+    }
 }

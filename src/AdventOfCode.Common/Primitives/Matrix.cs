@@ -6,6 +6,9 @@ namespace AdventOfCode.Common.Primitives;
 public sealed class Matrix<TElement>
 {
     private readonly TElement?[][] _matrix;
+
+    public static Matrix<TElement> Empty { get; } = new(0, 0);
+    
     public static Matrix<TElement> FromInputLines(IEnumerable<string> inputLines, Func<char, TElement> createElementDelegate)
     {
         var inputLinesList = inputLines.ToList();
@@ -145,17 +148,24 @@ public sealed class Matrix<TElement>
 
     public IEnumerable<MatrixElement<TElement>> AsEnumerable()
     {
+        return AsEnumerable<TElement>();
+    }
+
+    public IEnumerable<MatrixElement<TOfType>> AsEnumerable<TOfType>()
+    {
         for (var row = 0; row < Rows; row++)
         {
             for (var column = 0; column < Columns; column++)
             {
                 var currentValue = _matrix[row][column];
-                if (currentValue != null)
+                if (currentValue is not TOfType currentValueOfType)
                 {
-                    var position = new Position(row, column);
-                    var element = new MatrixElement<TElement>(position, currentValue);
-                    yield return element;
+                    continue;
                 }
+
+                var position = new Position(row, column);
+                var element = new MatrixElement<TOfType>(position, currentValueOfType);
+                yield return element;
             }
         }
     }
@@ -165,11 +175,19 @@ public sealed class Matrix<TElement>
         Direction direction,
         Func<int, MatrixElement<TElement>, bool>? predicate = null)
     {
+        return CollectInDirection<TElement>(startingPosition, direction, predicate);
+    }
+
+    public IEnumerable<MatrixElement<TOfType>> CollectInDirection<TOfType>(
+        Position startingPosition,
+        Direction direction,
+        Func<int, MatrixElement<TOfType>, bool>? predicate = null)
+    {
         predicate ??= (_, _) => true;
 
         var currentPosition = startingPosition;
         var collected = 0;
-        var currentElement = MatrixElement<TElement>.Empty;
+        var currentElement = MatrixElement<TOfType>.Empty;
 
         while (predicate.Invoke(collected, currentElement))
         {
@@ -180,9 +198,9 @@ public sealed class Matrix<TElement>
 
             collected++;
             var currentValue = _matrix[currentPosition.Row][currentPosition.Column];
-            if (currentValue != null)
+            if (currentValue is TOfType currentValueOfType)
             {
-                currentElement = new MatrixElement<TElement>(currentPosition, currentValue);
+                currentElement = new MatrixElement<TOfType>(currentPosition, currentValueOfType);
                 yield return currentElement;
             }
 
