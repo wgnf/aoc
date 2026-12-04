@@ -55,5 +55,67 @@ public static class StringExtensions
                 current[wildcardIndex] = wildcard;
             }
         }
+
+        public string FindShortestSequence(IEnumerable<char>? wildcards = null, char wildcardFallbackChar = '*')
+        {
+            if (input.Length == 0)
+            {
+                return string.Empty;
+            }
+            var wildcardChars = wildcards?.ToArray() ?? [];
+
+            for (var length = 1; length <= input.Length; length++)
+            {
+                if (TryBuildSequence(input, length, wildcardChars, wildcardFallbackChar, out var sequence))
+                {
+                    return sequence;
+                }
+            }
+            
+            throw new InvalidOperationException("Could not find shortest sequence!");
+
+            static bool TryBuildSequence(
+                string original,
+                int length,
+                char[] wildcards,
+                char fallback,
+                out string sequence)
+            {
+                var slots = new char[length];
+
+                for (var index = 0; index < original.Length; index++)
+                {
+                    var originalChar = original[index];
+                    if (wildcards.Contains(originalChar))
+                    {
+                        continue;
+                    }
+
+                    var slotIndex = index % length;
+                    var existingChar = slots[slotIndex];
+
+                    if (existingChar == '\0')
+                    {
+                        slots[slotIndex] = originalChar;
+                    }
+                    else if (existingChar != originalChar)
+                    {
+                        sequence = string.Empty;
+                        return false;
+                    }
+                }
+
+                for (var index = 0; index < slots.Length; index++)
+                {
+                    if (slots[index] == '\0')
+                    {
+                        slots[index] = fallback;
+                    }
+                }
+                
+                sequence = new string(slots);
+                return true;
+            }
+        }
     }
 }
