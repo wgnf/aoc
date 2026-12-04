@@ -26,5 +26,34 @@ public static class StringExtensions
                 .Select(i => input
                     .Substring(i * chunkSize, chunkSize));
         }
+
+        public IEnumerable<string> ExpandWildcards(char wildcard, IEnumerable<char> replacements)
+        {
+            return ExpandRecursive(input.ToCharArray(), 0, wildcard, replacements);
+
+            static IEnumerable<string> ExpandRecursive(char[] current, int index, char wildcard, IEnumerable<char> replacements)
+            {
+                var wildcardIndex = Array.IndexOf(current, wildcard, index);
+                if (wildcardIndex == -1)
+                {
+                    yield return new string(current);
+                    yield break;
+                }
+
+                var replacementsChars = replacements.ToArray();
+                foreach (var replacement in replacementsChars)
+                {
+                    current[wildcardIndex] = replacement;
+
+                    foreach (var result in ExpandRecursive(current, wildcardIndex + 1, wildcard, replacementsChars))
+                    {
+                        yield return result;
+                    }
+                }
+                
+                // replace wildcard for next iteration
+                current[wildcardIndex] = wildcard;
+            }
+        }
     }
 }

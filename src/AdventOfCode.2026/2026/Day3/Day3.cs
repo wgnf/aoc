@@ -5,8 +5,7 @@ using JetBrains.Annotations;
 namespace AdventOfCode._2026._2026.Day3;
 
 [UsedImplicitly]
-[Puzzle(
-    Day = 3,
+[Puzzle(Day = 3,
     Title = "Foggy Forest",
     ExpectedSampleResultPart1 = "1",
     ExpectedSampleResultPart2 = "5")]
