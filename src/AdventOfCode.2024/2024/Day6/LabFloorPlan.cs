@@ -1,4 +1,5 @@
 ﻿using AdventOfCode.Common.Primitives;
+using AdventOfCode.Common.Primitives.Grids;
 using AdventOfCode.Common.Utils;
 
 namespace AdventOfCode._2024._2024.Day6;
@@ -7,7 +8,7 @@ internal sealed class LabFloorPlan
 {
     private readonly Matrix<LabTile> _floorPlan;
 
-    private Position _currentPlayerPosition = new(0, 0);
+    private GridPosition _currentPlayerGridPosition = GridPosition.New();
     private Direction _currentPlayerDirection = Direction.North;
 
     public LabFloorPlan(IEnumerable<string> inputLines)
@@ -28,11 +29,11 @@ internal sealed class LabFloorPlan
 
                 if (isPlayer)
                 {
-                    _currentPlayerPosition = new Position(row, column);
+                    _currentPlayerGridPosition = GridPosition.FromRowColumn(row, column);
                 }
 
                 var labTile = new LabTile(isPlayer, isObstacle);
-                var position = new Position(row, column);
+                var position = GridPosition.FromRowColumn(row, column);
                 var element = new MatrixElement<LabTile>(position, labTile);
                 _floorPlan.Insert(element);
             }
@@ -41,10 +42,10 @@ internal sealed class LabFloorPlan
 
     public void AdvanceUntilPlayerIsOffMap()
     {
-        while (_floorPlan.IsPositionValid(_currentPlayerPosition))
+        while (_floorPlan.IsPositionValid(_currentPlayerGridPosition))
         {
             var collected = _floorPlan
-                .CollectInDirection(_currentPlayerPosition, _currentPlayerDirection, (_, labTileElement) => labTileElement.Value.IsObstacle)
+                .CollectInDirection(_currentPlayerGridPosition, _currentPlayerDirection, (_, labTileElement) => labTileElement.Value.IsObstacle)
                 .ToList();
 
             var collectedWithoutObstacle = collected.Where(element => !element.Value.IsObstacle).ToList();
@@ -59,7 +60,7 @@ internal sealed class LabFloorPlan
             }
 
             // new player position is the last collected position
-            _currentPlayerPosition = collectedWithoutObstacle.Last().Position;
+            _currentPlayerGridPosition = collectedWithoutObstacle.Last().GridPosition;
             // new player direction is 90° to the right
             _currentPlayerDirection = _currentPlayerDirection.Turn90DegreesRight();
         }

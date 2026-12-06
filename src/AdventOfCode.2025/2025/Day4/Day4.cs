@@ -1,5 +1,6 @@
 ﻿using AdventOfCode.Common;
 using AdventOfCode.Common.Primitives;
+using AdventOfCode.Common.Primitives.Grids;
 using JetBrains.Annotations;
 
 namespace AdventOfCode._2025._2025.Day4;
@@ -40,7 +41,7 @@ public sealed class Day4 : IPuzzleSolver
                 .Select(x => new
                 {
                     Element = x, 
-                    Neighbors = _paperRollPlan.GetNeighboringElements(x.Position),
+                    Neighbors = _paperRollPlan.GetNeighboringElements(x.GridPosition),
                 })
                 .Where(x => x.Neighbors.Count(n => n.Value.HasPaper) < 4)
                 .ToList();

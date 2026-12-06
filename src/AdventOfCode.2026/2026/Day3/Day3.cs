@@ -1,5 +1,6 @@
 ﻿using AdventOfCode.Common;
 using AdventOfCode.Common.Primitives;
+using AdventOfCode.Common.Primitives.Grids;
 using JetBrains.Annotations;
 
 namespace AdventOfCode._2026._2026.Day3;
@@ -55,8 +56,8 @@ internal sealed class Day3 : IPuzzleSolver
                     continue;
                 }
 
-                var position1 = firstTree.Position;
-                var position2 = secondTree.Position;
+                var position1 = firstTree.GridPosition;
+                var position2 = secondTree.GridPosition;
                 
                 var edge = position2 - position1;
                 var normal = edge.Rotate90CounterClockwise();

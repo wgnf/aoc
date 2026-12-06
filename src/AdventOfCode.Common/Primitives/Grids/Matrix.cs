@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
-namespace AdventOfCode.Common.Primitives;
+namespace AdventOfCode.Common.Primitives.Grids;
 
 public sealed class Matrix<TElement>
 {
@@ -22,7 +22,7 @@ public sealed class Matrix<TElement>
             for (var column = 0; column < inputLine.Length; column++)
             {
                 var c = inputLine[column];
-                var position = new Position(row, column);
+                var position = GridPosition.FromRowColumn(row, column);
                 var element = createElementDelegate(c);
                 var matrixElement = new MatrixElement<TElement>(position, element);
                 
@@ -70,7 +70,7 @@ public sealed class Matrix<TElement>
         {
             for (var column = 0; column < Columns; column++)
             {
-                var position = new Position(row, column);
+                var position = GridPosition.FromRowColumn(row, column);
                 var value = _matrix[row][column];
                 var copiedValue = copyElementValueFunc(value);
 
@@ -82,52 +82,52 @@ public sealed class Matrix<TElement>
         return copiedMatrix;
     }
 
-    public bool IsPositionValid(Position position)
+    public bool IsPositionValid(GridPosition gridPosition)
     {
-        var isRowValid = IsRowValid(position.Row);
-        var isColumnValid = IsColumnValid(position.Column);
+        var isRowValid = IsRowValid(gridPosition.Row);
+        var isColumnValid = IsColumnValid(gridPosition.Column);
         var isValid = isRowValid && isColumnValid;
         return isValid;
     }
 
     public void Insert(MatrixElement<TElement> element)
     {
-        if (!IsPositionValid(element.Position))
+        if (!IsPositionValid(element.GridPosition))
         {
-            throw new ArgumentOutOfRangeException(nameof(element), element, $"Position of provided element is not valid: {element.Position}");
+            throw new ArgumentOutOfRangeException(nameof(element), element, $"Position of provided element is not valid: {element.GridPosition}");
         }
 
-        _matrix[element.Position.Row][element.Position.Column] = element.Value;
+        _matrix[element.GridPosition.Row][element.GridPosition.Column] = element.Value;
     }
 
-    public Position GetPositionOf(TElement element)
+    public GridPosition GetPositionOf(TElement element)
     {
         var foundMatrixElement = AsEnumerable().First(matrixElement => matrixElement.Value!.Equals(element));
-        return foundMatrixElement.Position;
+        return foundMatrixElement.GridPosition;
     }
 
-    public TElement GetElementAt(Position position)
+    public TElement GetElementAt(GridPosition gridPosition)
     {
-        return _matrix[position.Row][position.Column]!;
+        return _matrix[gridPosition.Row][gridPosition.Column]!;
     }
 
-    public bool TryGetElementAt(Position position, [NotNullWhen(true)] out TElement? element)
+    public bool TryGetElementAt(GridPosition gridPosition, [NotNullWhen(true)] out TElement? element)
     {
-        if (!IsPositionValid(position))
+        if (!IsPositionValid(gridPosition))
         {
             element = default;
             return false;
         }
 
-        element = GetElementAt(position);
+        element = GetElementAt(gridPosition);
         return element is not null;
     }
 
-    public bool TryGetElementAt<TOfType>(Position position, [NotNullWhen(true)] out TOfType? element)
+    public bool TryGetElementAt<TOfType>(GridPosition gridPosition, [NotNullWhen(true)] out TOfType? element)
         where TOfType : TElement
     {
         element = default;
-        if (!TryGetElementAt(position, out var potentialElement))
+        if (!TryGetElementAt(gridPosition, out var potentialElement))
         {
             return false;
         }
@@ -141,13 +141,13 @@ public sealed class Matrix<TElement>
         return true;
     }
 
-    public IEnumerable<MatrixElement<TElement>> GetNeighboringElements(Position position)
+    public IEnumerable<MatrixElement<TElement>> GetNeighboringElements(GridPosition gridPosition)
     {
         var neighbors = new List<MatrixElement<TElement>>();
         var directions = Enum.GetValues<Direction>();
         foreach (var direction in directions)
         {
-            if (TryGetElementAtDirectionFromPosition(position, direction, out var element))
+            if (TryGetElementAtDirectionFromPosition(gridPosition, direction, out var element))
             {
                 neighbors.Add(element.Value);
             }
@@ -156,9 +156,9 @@ public sealed class Matrix<TElement>
         return neighbors;
     }
 
-    public bool TryGetElementAtDirectionFromPosition(Position position, Direction direction, [NotNullWhen(true)] out MatrixElement<TElement>? element)
+    public bool TryGetElementAtDirectionFromPosition(GridPosition gridPosition, Direction direction, [NotNullWhen(true)] out MatrixElement<TElement>? element)
     {
-        var adjustedPosition = position.AdjustBasedOnDirection(direction);
+        var adjustedPosition = gridPosition.AdjustBasedOnDirection(direction);
         element = null;
         
         if (!IsPositionValid(adjustedPosition))
@@ -194,7 +194,7 @@ public sealed class Matrix<TElement>
                     continue;
                 }
 
-                var position = new Position(row, column);
+                var position = GridPosition.FromRowColumn(row, column);
                 var element = new MatrixElement<TOfType>(position, currentValueOfType);
                 yield return element;
             }
@@ -202,22 +202,22 @@ public sealed class Matrix<TElement>
     }
 
     public IEnumerable<MatrixElement<TElement>> CollectInDirection(
-        Position startingPosition,
+        GridPosition startingGridPosition,
         Direction direction,
         Func<int, MatrixElement<TElement>, bool>? predicate = null)
     {
-        return CollectInDirection<TElement>(startingPosition, direction, predicate);
+        return CollectInDirection<TElement>(startingGridPosition, direction, predicate);
     }
 
     public IEnumerable<MatrixElement<TOfType>> CollectInDirection<TOfType>(
-        Position startingPosition,
+        GridPosition startingGridPosition,
         Direction direction,
         Func<int, MatrixElement<TOfType>, bool>? predicate = null) 
         where TOfType : TElement
     {
         predicate ??= (_, _) => true;
 
-        var currentPosition = startingPosition;
+        var currentPosition = startingGridPosition;
         var collected = 0;
         var currentElement = MatrixElement<TOfType>.Empty;
 

@@ -1,4 +1,4 @@
-namespace AdventOfCode.Common.Primitives;
+namespace AdventOfCode.Common.Primitives.Grids;
 
 public readonly record struct GridVector(int RowDelta, int ColumnDelta)
 {

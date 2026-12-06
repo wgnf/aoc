@@ -1,5 +1,6 @@
 ﻿using AdventOfCode.Common;
 using AdventOfCode.Common.Primitives;
+using AdventOfCode.Common.Primitives.Grids;
 using JetBrains.Annotations;
 
 namespace AdventOfCode._2025._2025.Day7;
@@ -68,9 +69,9 @@ public sealed class Day7 : IPuzzleSolver
         {
             var start = _taychonManifold.AsEnumerable().FirstOrDefault(x => x.Value == 'S');
 
-            var thingsToProcess = new Queue<(Split Origin, List<Position> BeamStartPositions)>();
-            var startSplit = new Split { IsStart = true, Position = start.Position, };
-            thingsToProcess.Enqueue((startSplit, [start.Position]));
+            var thingsToProcess = new Queue<(Split Origin, List<GridPosition> BeamStartPositions)>();
+            var startSplit = new Split { IsStart = true, GridPosition = start.GridPosition, };
+            thingsToProcess.Enqueue((startSplit, [start.GridPosition]));
         
             while (thingsToProcess.Count > 0)
             {
@@ -78,34 +79,34 @@ public sealed class Day7 : IPuzzleSolver
 
                 foreach (var beamStartPosition in thingToProcess.BeamStartPositions)
                 {
-                    var foundBeam = Beams.FirstOrDefault(x => x.StartPosition == beamStartPosition);
+                    var foundBeam = Beams.FirstOrDefault(x => x.StartGridPosition == beamStartPosition);
                     if (foundBeam == null)
                     {
-                        foundBeam = new Beam { StartPosition = beamStartPosition };
+                        foundBeam = new Beam { StartGridPosition = beamStartPosition };
                         foundBeam.OriginSplits.Add(thingToProcess.Origin);
                         Beams.Add(foundBeam);   
                     }
                     
-                    var collected = _taychonManifold.CollectInDirection(foundBeam.StartPosition, Direction.South, (_, element) => element.Value != '^').ToList();
+                    var collected = _taychonManifold.CollectInDirection(foundBeam.StartGridPosition, Direction.South, (_, element) => element.Value != '^').ToList();
                     var lastElement = collected.Last();
                     if (lastElement.Value != '^')
                     {
                         continue;
                     }
             
-                    var seenSplit = Splits.FirstOrDefault(x => x.Position == lastElement.Position);
+                    var seenSplit = Splits.FirstOrDefault(x => x.GridPosition == lastElement.GridPosition);
                     if (seenSplit != null)
                     {
                         foundBeam.EndSplit = seenSplit;
                         continue;
                     }
 
-                    var split = new Split { Position = lastElement.Position };
+                    var split = new Split { GridPosition = lastElement.GridPosition };
                     Splits.Add(split);
                     foundBeam.EndSplit = split;
 
-                    var newPositionLeft = lastElement.Position.AdjustBasedOnDirection(Direction.West);
-                    var newPositionRight = lastElement.Position.AdjustBasedOnDirection(Direction.East);
+                    var newPositionLeft = lastElement.GridPosition.AdjustBasedOnDirection(Direction.West);
+                    var newPositionRight = lastElement.GridPosition.AdjustBasedOnDirection(Direction.East);
                     
                     thingsToProcess.Enqueue((split, [newPositionLeft, newPositionRight]));
                 }
@@ -115,7 +116,7 @@ public sealed class Day7 : IPuzzleSolver
 
     private class Beam
     {
-        public Position StartPosition { get; init; }
+        public GridPosition StartGridPosition { get; init; }
         
         public HashSet<Split> OriginSplits { get; } = [];
         
@@ -126,6 +127,6 @@ public sealed class Day7 : IPuzzleSolver
     {
         public bool IsStart { get; set; }
         
-        public Position Position { get; init; }
+        public GridPosition GridPosition { get; init; }
     }
 }

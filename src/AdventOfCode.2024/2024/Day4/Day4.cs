@@ -1,5 +1,6 @@
 ﻿using AdventOfCode.Common;
 using AdventOfCode.Common.Primitives;
+using AdventOfCode.Common.Primitives.Grids;
 using AdventOfCode.Common.Utils;
 
 namespace AdventOfCode._2024._2024.Day4;
@@ -26,7 +27,7 @@ internal sealed class Day4 : IPuzzleSolver
             for (var column = 0; column < columns; column++)
             {
                 var letter = line[column];
-                var position = new Position(row, column);
+                var position = GridPosition.FromRowColumn(row, column);
                 var letterElement = new MatrixElement<char>(position, letter);
 
                 _letterMatrix.Insert(letterElement);
@@ -42,7 +43,7 @@ internal sealed class Day4 : IPuzzleSolver
             // X marks the start of our search, because it's the start of "XMAS"
             if (element.Value == 'X')
             {
-                var occurrences = SearchForOccurrencesStartingFrom(element.Position);
+                var occurrences = SearchForOccurrencesStartingFrom(element.GridPosition);
                 totalOccurrences += occurrences;
             }
         });
@@ -56,7 +57,7 @@ internal sealed class Day4 : IPuzzleSolver
         _letterMatrix.AsEnumerable().ForEach(element =>
         {
             // A marks the start of our search, because it needs to be in the middle of each "MAS"
-            if (element.Value == 'A' && HasMasInXFormStartingFrom(element.Position))
+            if (element.Value == 'A' && HasMasInXFormStartingFrom(element.GridPosition))
             {
                 totalOccurrences++;
             }
@@ -65,14 +66,14 @@ internal sealed class Day4 : IPuzzleSolver
         return totalOccurrences.ToString();
     }
 
-    private int SearchForOccurrencesStartingFrom(Position startingPosition)
+    private int SearchForOccurrencesStartingFrom(GridPosition startingGridPosition)
     {
         var occurrences = 0;
         const string wordToCollect = "XMAS";
 
         foreach (var direction in Enum.GetValues<Direction>())
         {
-            var collected = _letterMatrix.CollectInDirection(startingPosition, direction, (collectedAmount, _) => collectedAmount < wordToCollect.Length);
+            var collected = _letterMatrix.CollectInDirection(startingGridPosition, direction, (collectedAmount, _) => collectedAmount < wordToCollect.Length);
             var collectedChars = collected.Select(element => element.Value).ToArray();
             var collectedWord = new string(collectedChars);
 
@@ -85,12 +86,12 @@ internal sealed class Day4 : IPuzzleSolver
         return occurrences;
     }
 
-    private bool HasMasInXFormStartingFrom(Position startingPosition)
+    private bool HasMasInXFormStartingFrom(GridPosition startingGridPosition)
     {
         const string wordToCollect = "MAS";
 
-        var startingPositionTopLeft = new Position(startingPosition.Row - 1, startingPosition.Column - 1);
-        var startingPositionTopRight  = new Position(startingPosition.Row - 1, startingPosition.Column + 1);
+        var startingPositionTopLeft = startingGridPosition.OffsetRowColumn(-1, -1);
+        var startingPositionTopRight  = startingGridPosition.OffsetRowColumn(-1, +1);
 
         var collectedLeft = _letterMatrix.CollectInDirection(startingPositionTopLeft, Direction.SouthEast, (collectedAmount, _) => collectedAmount < wordToCollect.Length);
         var collectedCharsLeft = collectedLeft.Select(element => element.Value).ToArray();

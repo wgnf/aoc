@@ -1,5 +1,6 @@
 ﻿using AdventOfCode.Common;
 using AdventOfCode.Common.Primitives;
+using AdventOfCode.Common.Primitives.Grids;
 using AdventOfCode.Common.Utils;
 using JetBrains.Annotations;
 
@@ -57,7 +58,7 @@ public sealed class Day6 : IPuzzleSolver
         
         for (var column = matrix.Columns - 1; column >= 0; column--)
         {
-            var position = new Position(0, column);
+            var position = GridPosition.FromRowColumn(0, column);
             var allElementsInThatColumn = matrix.CollectInDirection(position, Direction.South).ToList();
 
             var valueString = allElementsInThatColumn
