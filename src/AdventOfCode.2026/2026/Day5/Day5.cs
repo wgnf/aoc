@@ -22,18 +22,18 @@ internal sealed class Day5 : IPuzzleSolver
         [
             .. firstAndOnlyLine
                 .SplitTrimRemoveEmpty(' ')
-                .Select(GetFancyMicrowaveButtonFromString)
-                .Append(new NoButton()),
+                .Select(GetFancyMicrowaveButtonFromString),
         ];
     }
 
     public string SolvePart1()
     {
-        var startButtons = _buttons
+        var buttonsWithNoButton =  _buttons.Append(new NoButton()).ToList();
+        var startButtons = buttonsWithNoButton
             .Where(b => b.WouldProvideNonZeroValueOnZeroInput())
             .ToList();
 
-        var possibleCombinationsWithoutStartButtons = GenerateList.CombinationsWithRepetition(_buttons, 2);
+        var possibleCombinationsWithoutStartButtons = GenerateList.CombinationsWithRepetition(buttonsWithNoButton, 2);
         
         var possibleCombinations = new List<List<IFancyMicrowaveButton>>();
         foreach (var startButton in startButtons)
@@ -41,7 +41,7 @@ internal sealed class Day5 : IPuzzleSolver
             foreach (var combination in possibleCombinationsWithoutStartButtons)
             {
                 var combinationWithStartButton = combination.Prepend(startButton);
-                possibleCombinations.Add(combinationWithStartButton.ToList());
+                possibleCombinations.Add([.. combinationWithStartButton,]);
             }
         }
 
@@ -55,7 +55,34 @@ internal sealed class Day5 : IPuzzleSolver
 
     public string SolvePart2()
     {
-        return "!!!";
+        // breadth-first...
+        var visited = new HashSet<int> { 0 };
+        var queue = new Queue<int>();
+        queue.Enqueue(0);
+
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+
+            foreach (var button in _buttons)
+            {
+                var next = button.CalculateNewValue(current);
+                
+                // not more than 4 places and valid
+                if (next is < 0 or > 9999)
+                {
+                    continue;
+                }
+
+                if (visited.Add(next))
+                {
+                    queue.Enqueue(next);
+                }
+            }
+        }
+
+        var sum = visited.Sum(x => (long) x);
+        return sum.ToString();
     }
 
     private static IFancyMicrowaveButton GetFancyMicrowaveButtonFromString(string button)
