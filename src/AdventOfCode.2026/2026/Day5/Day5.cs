@@ -28,60 +28,15 @@ internal sealed class Day5 : IPuzzleSolver
 
     public string SolvePart1()
     {
-        var buttonsWithNoButton =  _buttons.Append(new NoButton()).ToList();
-        var startButtons = buttonsWithNoButton
-            .Where(b => b.WouldProvideNonZeroValueOnZeroInput())
-            .ToList();
-
-        var possibleCombinationsWithoutStartButtons = GenerateList.CombinationsWithRepetition(buttonsWithNoButton, 2);
-        
-        var possibleCombinations = new List<List<IFancyMicrowaveButton>>();
-        foreach (var startButton in startButtons)
-        {
-            foreach (var combination in possibleCombinationsWithoutStartButtons)
-            {
-                var combinationWithStartButton = combination.Prepend(startButton);
-                possibleCombinations.Add([.. combinationWithStartButton,]);
-            }
-        }
-
-        var sum = possibleCombinations
-            .Select(GetValueFromButtonCombination)
-            .Distinct()
-            .Sum();
-            
+        // max 3 buttons => maxSteps = 3
+        var sum = Solve(3, int.MaxValue);
         return sum.ToString();
     }
 
     public string SolvePart2()
     {
-        // breadth-first...
-        var visited = new HashSet<int> { 0 };
-        var queue = new Queue<int>();
-        queue.Enqueue(0);
-
-        while (queue.Count > 0)
-        {
-            var current = queue.Dequeue();
-
-            foreach (var button in _buttons)
-            {
-                var next = button.CalculateNewValue(current);
-                
-                // not more than 4 places and valid
-                if (next is < 0 or > 9999)
-                {
-                    continue;
-                }
-
-                if (visited.Add(next))
-                {
-                    queue.Enqueue(next);
-                }
-            }
-        }
-
-        var sum = visited.Sum(x => (long) x);
+        // max 4 digits => maxValue = 9999
+        var sum = Solve(int.MaxValue, 9999);
         return sum.ToString();
     }
 
@@ -122,8 +77,37 @@ internal sealed class Day5 : IPuzzleSolver
         return new AppendToButton(appendValue);
     }
 
-    private static int GetValueFromButtonCombination(List<IFancyMicrowaveButton> buttons)
+    private long Solve(int maxSteps, int maxValue)
     {
-        return buttons.Aggregate(0, (current, button) => button.CalculateNewValue(current));
+        var visited = new HashSet<int> { 0 };
+        var queue = new Queue<(int Value, int Steps)>();
+        queue.Enqueue((0, 0));
+
+        while (queue.Count > 0)
+        {
+            var (currentValue, currentSteps) = queue.Dequeue();
+            if (currentSteps >= maxSteps)
+            {
+                continue;
+            }
+
+            foreach (var button in _buttons)
+            {
+                var nextValue = button.CalculateNewValue(currentValue);
+
+                if (nextValue < 0 || nextValue > maxValue)
+                {
+                    continue;
+                }
+
+                if (visited.Add(nextValue))
+                {
+                    queue.Enqueue((nextValue, currentSteps + 1));
+                }
+            }
+        }
+
+        var sum = visited.Sum(x => (long) x);
+        return sum;
     }
 }
