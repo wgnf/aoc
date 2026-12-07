@@ -54,6 +54,29 @@ public sealed class Graph<T>
         }
     }
 
+    public bool RemoveNode(Node<T> node)
+    {
+        var value = node.Value;
+
+        var wasRemoved = _nodes.Remove(node);
+        if (!wasRemoved)
+        {
+            return false;
+        }
+
+        _neighbors.Remove(value);
+
+        foreach (var neighborSet in _neighbors.Values)
+        {
+            neighborSet.Remove(value);
+        }
+
+        _edges.RemoveWhere(edge =>
+            EqualityComparer<T>.Default.Equals(edge.From, value) ||
+            EqualityComparer<T>.Default.Equals(edge.To, value));
+        return wasRemoved;
+    }
+
     public Node<T> GetGeometricCenter()
     {
         var centerElement = _neighbors
@@ -68,13 +91,23 @@ public sealed class Graph<T>
     {
         if (!_neighbors.TryGetValue(node.Value, out var neighbors))
         {
-            throw new ArgumentException($"Node '{node.Value}' has no neighbors defined!", nameof(node));
+            throw new ArgumentException($"Node '{node.Value}' is unknown!", nameof(node));
         }
         
         var neighborNodes =  neighbors
             .Select(value => new Node<T>(value))
             .ToList();
         return neighborNodes;
+    }
+
+    public IEnumerable<Node<T>> GetLeafNodes()
+    {
+        var nodesWithOutgoingEdges = _edges
+            .Select(edge => edge.From)
+            .ToHashSet();
+
+        var leafNodes = _nodes.Where(node => !nodesWithOutgoingEdges.Contains(node.Value)).ToList();
+        return leafNodes;
     }
 
     private void AddDirectedEdge(Edge<T> edge)
