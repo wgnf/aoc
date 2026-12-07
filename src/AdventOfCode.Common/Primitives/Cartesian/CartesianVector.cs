@@ -1,11 +1,22 @@
+using AdventOfCode.Common.Utils;
+
 namespace AdventOfCode.Common.Primitives.Cartesian;
 
 public readonly record struct CartesianVector(int XDelta, int YDelta)
 {
-    public static CartesianVector Right { get; } =  new CartesianVector(1, 0);
-    public static CartesianVector Left { get; } =  new CartesianVector(-1, 0);
-    public static CartesianVector Up { get; } =  new CartesianVector(0, 1);
-    public static CartesianVector Down { get; } =  new CartesianVector(0, -1);
+    public static CartesianVector Zero { get; } =  new(0, 0);
+    public static CartesianVector Right { get; } =  new(1, 0);
+    public static CartesianVector Left { get; } =  new(-1, 0);
+    public static CartesianVector Up { get; } =  new(0, 1);
+    public static CartesianVector Down { get; } =  new(0, -1);
+
+    public static CartesianVector FromString(string vector)
+    {
+        var split = vector.SplitTrimRemoveEmpty(",");
+        var xDelta = int.Parse(split[0]);
+        var yDelta = int.Parse(split[1]);
+        return new CartesianVector(xDelta, yDelta);
+    }
 
     public int ManhattanLength => Math.Abs(XDelta) + Math.Abs(YDelta);
     

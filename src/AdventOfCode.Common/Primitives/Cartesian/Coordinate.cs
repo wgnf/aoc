@@ -24,7 +24,7 @@ public readonly record struct Coordinate
         var split = coordinate.SplitTrimRemoveEmpty(",");
         var x = int.Parse(split[0]);
         var y = int.Parse(split[1]);
-        return new Coordinate(x, y);
+        return FromXY(x, y);
     }
     
     private Coordinate(int x, int y)

@@ -14,6 +14,11 @@ public static class StringExtensions
             return input.Split(splitChar, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         }
 
+        public string[] SplitTrimRemoveEmpty(string splitChar, int count)
+        {
+            return input.Split(splitChar, count, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        }
+
         public IEnumerable<string> SplitChunk(int chunkSize)
         {
             if (input.Length % chunkSize != 0)
