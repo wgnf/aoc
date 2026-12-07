@@ -2,6 +2,13 @@ namespace AdventOfCode.Common.Primitives.Cartesian;
 
 public readonly record struct CartesianVector(int XDelta, int YDelta)
 {
+    public static CartesianVector Right { get; } =  new CartesianVector(1, 0);
+    public static CartesianVector Left { get; } =  new CartesianVector(-1, 0);
+    public static CartesianVector Up { get; } =  new CartesianVector(0, 1);
+    public static CartesianVector Down { get; } =  new CartesianVector(0, -1);
+
+    public int ManhattanLength => Math.Abs(XDelta) + Math.Abs(YDelta);
+    
     public CartesianVector Rotate90Clockwise()
     {
         return new CartesianVector(XDelta: YDelta, YDelta: -XDelta);
@@ -10,6 +17,16 @@ public readonly record struct CartesianVector(int XDelta, int YDelta)
     public CartesianVector Rotate90CounterClockwise()
     {
         return new CartesianVector(XDelta: -YDelta, YDelta: XDelta);
+    }
+    
+    public CartesianVector FlipHorizontally()
+    {
+        return new CartesianVector(XDelta: -XDelta, YDelta: YDelta);
+    }
+
+    public CartesianVector FlipVertically()
+    {
+        return new CartesianVector(XDelta: XDelta, YDelta: -YDelta);
     }
     
     // a vector is axis-aligned it runs strictly horizontally or vertically

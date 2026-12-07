@@ -1,27 +1,28 @@
 namespace AdventOfCode.Common.Primitives.Graphs;
 
-public sealed class Graph<TElement>
-    where TElement : notnull
+public sealed class Graph<T>
+    where T : notnull
 {
-    // maybe useful later...
-    // ReSharper disable CollectionNeverQueried.Local
-    private readonly HashSet<Edge<TElement>> _edges = [];
-    private readonly HashSet<Node<TElement>> _nodes = [];
-    // ReSharper restore CollectionNeverQueried.Local
+    private readonly HashSet<Edge<T>> _edges = [];
+    private readonly HashSet<Node<T>> _nodes = [];
     
-    private readonly Dictionary<TElement, HashSet<TElement>> _neighbors = new();
+    private readonly Dictionary<T, HashSet<T>> _neighbors = new();
 
-    public static Graph<TElement> Create(params IEnumerable<Edge<TElement>> edges)
+    public static Graph<T> Create(params IEnumerable<Edge<T>> edges)
     {
-        var graph = new Graph<TElement>();
+        var graph = new Graph<T>();
         graph.AddEdges(edges);
         return graph;
     }
+    
+    public IReadOnlySet<Node<T>> Nodes => _nodes;
+    
+    public IReadOnlySet<Edge<T>> Edges => _edges;
 
-    public void AddEdge(Edge<TElement> edge)
+    public void AddEdge(Edge<T> edge)
     {
-        var fromNode = new Node<TElement>(edge.From);
-        var toNode = new Node<TElement>(edge.To);
+        var fromNode = new Node<T>(edge.From);
+        var toNode = new Node<T>(edge.To);
 
         _nodes.Add(fromNode);
         _nodes.Add(toNode);
@@ -45,7 +46,7 @@ public sealed class Graph<TElement>
         }
     }
 
-    public void AddEdges(params IEnumerable<Edge<TElement>> edges)
+    public void AddEdges(params IEnumerable<Edge<T>> edges)
     {
         foreach (var edge in edges)
         {
@@ -53,24 +54,37 @@ public sealed class Graph<TElement>
         }
     }
 
-    public Node<TElement> GetGeometricCenter()
+    public Node<T> GetGeometricCenter()
     {
         var centerElement = _neighbors
             .Keys
             .OrderBy(GetEccentricity)
             .First();
 
-        return new Node<TElement>(centerElement);
+        return new Node<T>(centerElement);
     }
 
-    private void AddDirectedEdge(Edge<TElement> edge)
+    public IEnumerable<Node<T>> GetNeighborsOf(Node<T> node)
+    {
+        if (!_neighbors.TryGetValue(node.Value, out var neighbors))
+        {
+            throw new ArgumentException($"Node '{node.Value}' has no neighbors defined!", nameof(node));
+        }
+        
+        var neighborNodes =  neighbors
+            .Select(value => new Node<T>(value))
+            .ToList();
+        return neighborNodes;
+    }
+
+    private void AddDirectedEdge(Edge<T> edge)
     {
         _edges.Add(edge);
         
         AddNeighbor(edge.From, edge.To);
     }
 
-    private void AddUndirectedEdge(Edge<TElement> edge)
+    private void AddUndirectedEdge(Edge<T> edge)
     {
         _edges.Add(edge);
         
@@ -78,7 +92,7 @@ public sealed class Graph<TElement>
         AddNeighbor(edge.To, edge.From);
     }
 
-    private void AddNeighbor(TElement source, TElement target)
+    private void AddNeighbor(T source, T target)
     {
         if (!_neighbors.TryGetValue(source, out var sourceNeighbors))
         {
@@ -102,13 +116,13 @@ public sealed class Graph<TElement>
     ///         and <see href="https://mathworld.wolfram.com/GraphEccentricity.html">Wolfram MathWorld – Graph Eccentricity</see>.
     ///     </para>
     /// </remarks>
-    private int GetEccentricity(TElement startElement)
+    private int GetEccentricity(T startElement)
     {
-        var distances = new Dictionary<TElement, int>
+        var distances = new Dictionary<T, int>
         {
             [startElement] = 0,
         };
-        var queue = new Queue<TElement>();
+        var queue = new Queue<T>();
         queue.Enqueue(startElement);
 
         while (queue.Count > 0)

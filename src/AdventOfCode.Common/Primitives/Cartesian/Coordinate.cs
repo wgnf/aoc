@@ -40,6 +40,38 @@ public readonly record struct Coordinate
     {
         return new CartesianVector(other.X - X, other.Y - Y);
     }
+
+    public Coordinate Rotate90Clockwise()
+    {
+        return Rotate90Clockwise(New());
+    }
+
+    public Coordinate Rotate90Clockwise(Coordinate pivot)
+    {
+        return pivot + (this - pivot).Rotate90Clockwise();
+    }
+
+    public Coordinate Rotate90CounterClockwise()
+    {
+        return Rotate90CounterClockwise(New());
+    }
+
+    public Coordinate Rotate90CounterClockwise(Coordinate pivot)
+    {
+        return pivot + (this - pivot).Rotate90CounterClockwise();
+    }
+
+    public Coordinate FlipHorizontally(int axisX = 0)
+    {
+        var pivot = FromXY(axisX, Y);
+        return pivot + (this - pivot).FlipHorizontally();
+    }
+
+    public Coordinate FlipVertically(int axisY = 0)
+    {
+        var pivot = FromXY(X, axisY);
+        return pivot + (this - pivot).FlipVertically();
+    }
     
     public static CartesianVector operator -(Coordinate target, Coordinate origin)
     {
@@ -54,5 +86,10 @@ public readonly record struct Coordinate
     public static Coordinate operator -(Coordinate pos, CartesianVector delta)
     {
         return FromXY(pos.X - delta.XDelta, pos.Y - delta.YDelta);
+    }
+
+    public override string ToString()
+    {
+        return $"{X},{Y}";
     }
 }

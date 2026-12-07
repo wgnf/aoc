@@ -14,25 +14,6 @@ namespace AdventOfCode._2026._2026.Day6;
     ExpectedSampleResultPart2 = "12,22")]
 internal sealed class Day6 : IPuzzleSolver
 {
-    /*
-     * search metadata for part 2:
-     *
-       example:
-       ---
-       a:1=11,20
-       a:2=10,22
-       a:3=12,20
-       s:7
-       
-       input:
-       ---
-       a:1=47,30
-       a:2=29,59
-       a:3=56,35
-       s:2026
-     */
-    
-    
     private Graph<string> _lightingMap = Graph<string>.Create();
     private SearchMetadata _searchMetadata = new();
     
@@ -52,7 +33,43 @@ internal sealed class Day6 : IPuzzleSolver
 
     public string SolvePart2()
     {
-        return "!!!";
+        var coordinateSystem = CartesianCoordinateSystem<string>.FromGraphAssumingEqualDistancesAndGridStructure(_lightingMap);
+        var firstAnchor = _searchMetadata.AnchorCoordinates.First();
+        
+        var adjustmentsToMake = new Queue<Action>();
+        
+        // we start off in a way that we don't need to adjust
+        adjustmentsToMake.Enqueue(() => { });
+        adjustmentsToMake.Enqueue(coordinateSystem.RotateAllPointsBy90DegreesClockwise);
+        adjustmentsToMake.Enqueue(coordinateSystem.RotateAllPointsBy90DegreesClockwise);
+        adjustmentsToMake.Enqueue(coordinateSystem.RotateAllPointsBy90DegreesClockwise);
+        
+        adjustmentsToMake.Enqueue(coordinateSystem.FlipAllPointsHorizontally);
+        adjustmentsToMake.Enqueue(coordinateSystem.RotateAllPointsBy90DegreesClockwise);
+        adjustmentsToMake.Enqueue(coordinateSystem.RotateAllPointsBy90DegreesClockwise);
+        adjustmentsToMake.Enqueue(coordinateSystem.RotateAllPointsBy90DegreesClockwise);
+        
+        while (adjustmentsToMake.Count > 0)
+        {
+            var adjustment = adjustmentsToMake.Dequeue();
+            adjustment.Invoke();
+            
+            var currentPositionOfFirstAnchor = coordinateSystem.GetPositionOf(firstAnchor.Key);
+            var diffToActualAnchorPosition = firstAnchor.Value - currentPositionOfFirstAnchor;
+            
+            coordinateSystem.ShiftAllPointsBy(diffToActualAnchorPosition);
+
+            if (!IsProperlyAligned(coordinateSystem))
+            {
+                continue;
+            }
+
+            // WE FOUND IT!
+            var positionOfSearchId = coordinateSystem.GetPositionOf(_searchMetadata.SearchId);
+            return positionOfSearchId.ToString();
+        }
+
+        throw new InvalidOperationException("DID NOT FIND IT?!");
     }
     
     private void GenerateGraph(List<string> inputLines)
@@ -117,6 +134,20 @@ internal sealed class Day6 : IPuzzleSolver
     private void GetSearchId(string line)
     {
         _searchMetadata.SearchId = line;
+    }
+
+    private bool IsProperlyAligned(CartesianCoordinateSystem<string> coordinateSystem)
+    {
+        foreach (var anchor in _searchMetadata.AnchorCoordinates)
+        {
+            var anchorPosition = coordinateSystem.GetPositionOf(anchor.Key);
+            if (anchorPosition != anchor.Value)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private class SearchMetadata

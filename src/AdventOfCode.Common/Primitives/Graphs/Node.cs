@@ -1,4 +1,4 @@
 namespace AdventOfCode.Common.Primitives.Graphs;
 
-public readonly record struct Node<TElement>(TElement Value)
-    where TElement : notnull;
+public readonly record struct Node<T>(T Value)
+    where T : notnull;

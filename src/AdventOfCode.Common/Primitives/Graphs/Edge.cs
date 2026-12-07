@@ -1,15 +1,15 @@
 namespace AdventOfCode.Common.Primitives.Graphs;
 
-public readonly record struct Edge<TElement>(TElement From, TElement To, EdgeType Type)
-    where TElement : notnull
+public readonly record struct Edge<T>(T From, T To, EdgeType Type)
+    where T : notnull
 {
-    public static Edge<TElement> CreateDirected(TElement from, TElement to)
+    public static Edge<T> CreateDirected(T from, T to)
     {
-        return new Edge<TElement>(from, to, EdgeType.Directed);
+        return new Edge<T>(from, to, EdgeType.Directed);
     }
 
-    public static Edge<TElement> CreateUndirected(TElement from, TElement to)
+    public static Edge<T> CreateUndirected(T from, T to)
     {
-        return new Edge<TElement>(from, to, EdgeType.Undirected);
+        return new Edge<T>(from, to, EdgeType.Undirected);
     }
 }
