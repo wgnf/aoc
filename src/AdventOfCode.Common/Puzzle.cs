@@ -102,8 +102,8 @@ public sealed class Puzzle
         stopwatchPart1.Stop();
 
         SampleResultPart1 = resultPart1 == _expectedSampleResultPart1
-            ? $"{resultPart1} ✅"
-            : $"{resultPart1} ❌ ({_expectedSampleResultPart1})";
+            ? $"{resultPart1} C"
+            : $"{resultPart1} F ({_expectedSampleResultPart1})";
         SampleResultPart1Took = stopwatchPart1.ElapsedMilliseconds;
 
         // part 2...
@@ -116,8 +116,8 @@ public sealed class Puzzle
         stopwatchPart2.Stop();
 
         SampleResultPart2 = resultPart2 == _expectedSampleResultPart2
-            ? $"{resultPart2} ✅"
-            : $"{resultPart2} ❌ ({_expectedSampleResultPart2})";
+            ? $"{resultPart2} C"
+            : $"{resultPart2} F ({_expectedSampleResultPart2})";
         SampleResultPart2Took = stopwatchPart2.ElapsedMilliseconds;
     }
 

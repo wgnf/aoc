@@ -79,7 +79,7 @@ public sealed class PuzzleSolverProvider : IPuzzleSolverProvider
                 .Cast<Puzzle>()
                 .OrderBy(puzzleDay => puzzleDay.Day);
 
-            var year = new AdventOfCodeYear(extractedYear, puzzleDays.ToList());
+            var year = new AdventOfCodeYear(extractedYear, [.. puzzleDays]);
             return year;
         }
         catch (Exception exception)
