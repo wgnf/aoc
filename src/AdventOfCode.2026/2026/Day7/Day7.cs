@@ -17,6 +17,7 @@ internal sealed class Day7 : IPuzzleSolver
     private List<IShovelPositionInstruction> _instructions = [];
 
     private const string ShovelId = "SHOVEL";
+    private const string QuantumUncertaintyId = "X";
     
     public void Init(IEnumerable<string> inputLines)
     {
@@ -36,7 +37,18 @@ internal sealed class Day7 : IPuzzleSolver
 
     public string SolvePart2()
     {
-        return "!!!";
+        var startInstruction = _instructions.SingleOrDefault(x => x.Id == QuantumUncertaintyId);
+        if (startInstruction == null)
+        {
+            return "???";
+        }
+        
+        var dependencyGraph = GenerateDependencyGraphFrom(startInstruction);
+        var positions = SolveDependencyGraph(dependencyGraph);
+
+        return positions.TryGetValue(QuantumUncertaintyId, out var shovelPosition)
+            ? shovelPosition.ToString()
+            : "???";
     }
 
     private static List<IShovelPositionInstruction> GenerateInstructions(List<string> inputLines)
@@ -70,7 +82,7 @@ internal sealed class Day7 : IPuzzleSolver
 
     private static FixedPositionInstruction CreateFixedPositionInstruction(string id, string rest)
     {
-        var coordinateString = rest.SplitTrimRemoveEmpty(" ").Last();
+        var coordinateString = rest.SplitTrimRemoveEmpty(" ")[^1];
         var coordinate = Coordinate.FromString(coordinateString);
         var instruction = new FixedPositionInstruction(id, coordinate);
         return instruction;
@@ -92,9 +104,9 @@ internal sealed class Day7 : IPuzzleSolver
         return new BetweenPositionsInstruction(id, fromId, toId);
     }
 
-    private Graph<ShovelPositionClue> GenerateDependencyGraphFrom(IShovelPositionInstruction startInstruction)
+    private Graph<string> GenerateDependencyGraphFrom(IShovelPositionInstruction startInstruction)
     {
-        var graph = new Graph<ShovelPositionClue>();
+        var graph = new Graph<string>();
 
         var queue = new Queue<IShovelPositionInstruction>();
         queue.Enqueue(startInstruction);
@@ -102,26 +114,18 @@ internal sealed class Day7 : IPuzzleSolver
         while (queue.Count > 0)
         {
             var currentInstruction = queue.Dequeue();
-            var currentClue = new ShovelPositionClue
-            {
-                Id = currentInstruction.Id,
-            };
+            var currentInstructionId = currentInstruction.Id;
             
             var dependencies = currentInstruction.Dependencies;
             foreach (var dependency in dependencies)
             {
-                var clueDependency = new ShovelPositionClue
-                {
-                    Id = dependency,
-                };
-                
                 // always add edge, but don't always queue for next round
-                if (!graph.Nodes.Contains(new Node<ShovelPositionClue>(clueDependency)))
+                if (!graph.Nodes.Contains(new Node<string>(dependency)))
                 {
                     queue.Enqueue(_instructions.Single(x => x.Id == dependency));
                 }
 
-                var edge = Edge<ShovelPositionClue>.CreateDirected(currentClue, clueDependency);
+                var edge = Edge<string>.CreateDirected(currentInstructionId, dependency);
                 graph.AddEdge(edge);
             }
         }
@@ -129,21 +133,21 @@ internal sealed class Day7 : IPuzzleSolver
         return graph;
     }
 
-    private Dictionary<string, Coordinate> SolveDependencyGraph(Graph<ShovelPositionClue> dependencyGraph)
+    private Dictionary<string, Coordinate> SolveDependencyGraph(Graph<string> dependencyGraph)
     {
         var knownPositions = new Dictionary<string, Coordinate>();
 
         while (true)
         {
-            var leafNodes = dependencyGraph.GetLeafNodes().ToList();
-            if (leafNodes.Count == 0)
+            var sinkNodes = dependencyGraph.GetSinkNodesInDirectedGraph().ToList();
+            if (sinkNodes.Count == 0)
             {
                 break;
             }
 
-            foreach (var node in leafNodes)
+            foreach (var node in sinkNodes)
             {
-                var instruction = _instructions.Single(x => x.Id == node.Value.Id);
+                var instruction = _instructions.Single(x => x.Id == node.Value);
                 var coordinate = instruction.CalculatePosition(knownPositions);
                 knownPositions[instruction.Id] = coordinate;
                 
@@ -152,61 +156,5 @@ internal sealed class Day7 : IPuzzleSolver
         }
         
         return knownPositions;
-    }
-    
-    private class ShovelPositionClue : IEquatable<ShovelPositionClue>
-    {
-        public required string Id { get; init; }
-        public Coordinate? CalculatedCoordinate { get; set; }
-        
-        public bool Equals(ShovelPositionClue? other)
-        {
-            if (other is null)
-            {
-                return false;
-            }
-
-            if (ReferenceEquals(this, other))
-            {
-                return true;
-            }
-
-            return Id == other.Id;
-        }
-
-        public override bool Equals(object? obj)
-        {
-            if (obj is null)
-            {
-                return false;
-            }
-
-            if (ReferenceEquals(this, obj))
-            {
-                return true;
-            }
-
-            if (obj.GetType() != GetType())
-            {
-                return false;
-            }
-
-            return Equals((ShovelPositionClue)obj);
-        }
-
-        public override int GetHashCode()
-        {
-            return Id.GetHashCode();
-        }
-
-        public static bool operator ==(ShovelPositionClue? left, ShovelPositionClue? right)
-        {
-            return Equals(left, right);
-        }
-
-        public static bool operator !=(ShovelPositionClue? left, ShovelPositionClue? right)
-        {
-            return !Equals(left, right);
-        }
     }
 }

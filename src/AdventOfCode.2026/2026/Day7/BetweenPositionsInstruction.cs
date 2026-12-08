@@ -30,11 +30,12 @@ internal sealed class BetweenPositionsInstruction : IShovelPositionInstruction
             throw new InvalidOperationException($"'{_toId}' doesn't exist");
         }
         
-        // get vector from -> to
-        // get length of that vector
-        // normalize that vector
-        // multiply vector by length/2
-        // position = fromPosition + newVector
-        throw new NotImplementedException("TODO: Don't know how to implement this yet");
+        var vector = fromPosition.VectorTo(toPosition);
+        var distance = vector.Length;
+        var targetDistance = distance / 2;
+        var normalizedVector = vector.Normalize();
+        var targetVector = (normalizedVector * targetDistance).ToGridVector();
+        var targetPosition = fromPosition + targetVector;
+        return targetPosition;
     }
 }
