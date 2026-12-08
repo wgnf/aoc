@@ -14,6 +14,10 @@ public readonly record struct GridVector(int RowDelta, int ColumnDelta)
 
     // a vector is axis-aligned it runs strictly horizontally or vertically
     public bool IsAxisAligned => RowDelta == 0 || ColumnDelta == 0;
+    
+    public int ManhattanLength => Math.Abs(RowDelta) + Math.Abs(ColumnDelta);
+    
+    public double Length => Math.Sqrt((double)RowDelta * RowDelta + (double)ColumnDelta * ColumnDelta);
 
     public static GridVector operator +(GridVector a, GridVector b)
     {

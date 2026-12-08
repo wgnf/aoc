@@ -25,5 +25,17 @@ public static class IntegerExtensions
          */
             return result < 0 ? result + mod : result;
         }
+        
+        public int GreatestCommonDivisor(int b)
+        {
+            while (b != 0)
+            {
+                var temp = b;
+                b = value % b;
+                value = temp;
+            }
+
+            return value;
+        }
     }
 }

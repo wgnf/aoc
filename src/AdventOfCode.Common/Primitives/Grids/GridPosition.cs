@@ -42,17 +42,6 @@ public readonly record struct GridPosition
             _ => throw new ArgumentOutOfRangeException(nameof(direction), direction, null),
         };
     }
-
-    /// <summary>
-    ///     Computes the distance from the current position to <paramref name="other" />.
-    /// </summary>
-    public double DistanceTo(GridPosition other)
-    {
-        var deltaColumn = other.Column - Column;
-        var deltaRow = other.Row - Row;
-        var distance = Math.Sqrt(Math.Pow(deltaColumn, 2) + Math.Pow(deltaRow, 2));
-        return distance;
-    }
     
     public GridVector VectorTo(GridPosition other)
     {
