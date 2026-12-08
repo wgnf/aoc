@@ -100,14 +100,30 @@ public sealed class Graph<T>
         return neighborNodes;
     }
 
-    public IEnumerable<Node<T>> GetLeafNodes()
+    public IEnumerable<Node<T>> GetSinkNodesInDirectedGraph()
     {
-        var nodesWithOutgoingEdges = _edges
-            .Select(edge => edge.From)
-            .ToHashSet();
+        var nodesWithoutOutgoingEdges = _nodes
+            .Where(node => !GetOutgoingEdgesOf(node).Any())
+            .ToList();
+        return nodesWithoutOutgoingEdges;
+    }
+    
+    public IEnumerable<Edge<T>> GetOutgoingEdgesOf(Node<T> node)
+    {
+        // assuming directed graph
+        var outgoingEdges = _edges
+            .Where(edge => EqualityComparer<T>.Default.Equals(edge.From, node.Value))
+            .ToList();
+        return outgoingEdges;
+    }
 
-        var leafNodes = _nodes.Where(node => !nodesWithOutgoingEdges.Contains(node.Value)).ToList();
-        return leafNodes;
+    public IEnumerable<Edge<T>> GetIncomingEdgesOf(Node<T> node)
+    {
+        // assuming directed graph
+        var incomingEdges = _edges
+            .Where(edge => EqualityComparer<T>.Default.Equals(edge.To, node.Value))
+            .ToList();
+        return incomingEdges;
     }
 
     private void AddDirectedEdge(Edge<T> edge)
